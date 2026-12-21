@@ -1,0 +1,12 @@
+{
+  "name": "campusplus-root",
+  "version": "1.0.0",
+  "description": "Campus+ Sovereign Higher Education Super-App",
+  "scripts": {
+    "server": "cd server && npm start",
+    "server:dev": "cd server && npm run dev",
+    "client": "cd client && npm run dev",
+    "seed": "cd server && npm run seed",
+    "install:all": "npm install && cd server && npm install && cd ../client && npm install"
+  }
+}

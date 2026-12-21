@@ -1,0 +1,59 @@
+# Optional Local Infrastructure Stack for Campus+
+# Start MongoDB + Redis:
+#   docker compose up -d mongodb redis
+# Start full stack including optional Elasticsearch:
+#   docker compose --profile search up -d
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: campusplus-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - campusplus_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: campusplus-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - campusplus_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    container_name: campusplus-elasticsearch
+    profiles: ["search"]
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      - campusplus_es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -qE 'green|yellow'"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  campusplus_mongo_data:
+  campusplus_redis_data:
+  campusplus_es_data:
