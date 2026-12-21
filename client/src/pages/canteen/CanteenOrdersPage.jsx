@@ -23,7 +23,16 @@ const CanteenOrdersPage = () => {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [confirmCancelOrder, setConfirmCancelOrder] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
+
+  const PIPELINE_STAGES = [
+    { key: 'PLACED', label: 'Pending' },
+    { key: 'CONFIRMED', label: 'Accepted' },
+    { key: 'PREPARING', label: 'Preparing' },
+    { key: 'READY', label: 'Ready' },
+    { key: 'COLLECTED', label: 'Completed' },
+  ];
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -142,6 +151,34 @@ const CanteenOrdersPage = () => {
         </div>
       </div>
 
+      {/* 5-Stage Visual Order Pipeline */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        {PIPELINE_STAGES.map((stage, idx) => {
+          const count = orders.filter((o) => getOrderState(o) === stage.key).length;
+          const active = statusFilter === stage.key;
+          return (
+            <button
+              key={stage.key}
+              type="button"
+              onClick={() => setStatusFilter(active ? 'ALL' : stage.key)}
+              className={`p-3.5 rounded-2xl border text-left transition cursor-pointer ${
+                active
+                  ? 'border-orange-500 bg-orange-500/15'
+                  : 'bg-slate-900/60 border-slate-800 hover:border-orange-500/40'
+              }`}
+            >
+              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <span>{idx + 1}. {stage.label}</span>
+                {idx < PIPELINE_STAGES.length - 1 && (
+                  <ChevronRight className="w-3.5 h-3.5 opacity-60 hidden sm:inline" />
+                )}
+              </div>
+              <div className="text-2xl font-black text-white mt-1">{count}</div>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
         <div className="relative w-full sm:w-96">
@@ -155,7 +192,7 @@ const CanteenOrdersPage = () => {
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           {['ALL', 'PLACED', 'CONFIRMED', 'PREPARING', 'READY', 'COLLECTED', 'CANCELLED'].map((st) => (
             <button
               key={st}
@@ -269,7 +306,7 @@ const CanteenOrdersPage = () => {
                             Accept
                           </button>
                           <button
-                            onClick={() => handleUpdateStatus(o._id, 'CANCELLED')}
+                            onClick={() => setConfirmCancelOrder(o)}
                             disabled={actionLoading}
                             className="px-2 py-1 bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 font-bold rounded-lg text-[11px] cursor-pointer"
                           >
@@ -312,6 +349,40 @@ const CanteenOrdersPage = () => {
           </table>
         </div>
       </div>
+
+      {confirmCancelOrder && (
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-2xl">
+            <h3 className="text-lg font-bold text-white">Cancel Canteen Order?</h3>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Cancel <strong className="text-white">{confirmCancelOrder.orderNumber}</strong> for{' '}
+              <strong className="text-white">{confirmCancelOrder.user?.name || 'Student'}</strong> (₹
+              {confirmCancelOrder.totalAmount})? The student will receive a cancellation alert immediately.
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setConfirmCancelOrder(null)}
+                className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer"
+              >
+                Keep Order
+              </button>
+              <button
+                type="button"
+                disabled={actionLoading}
+                onClick={async () => {
+                  const targetId = confirmCancelOrder._id;
+                  setConfirmCancelOrder(null);
+                  await handleUpdateStatus(targetId, 'CANCELLED');
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer"
+              >
+                Confirm Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import api from '../../services/api';
 import { exportToCsv } from '../../utils/exportCsv';
+import DashboardCalendar from '../../components/DashboardCalendar';
 import {
   Calendar,
   Plus,
@@ -22,8 +23,17 @@ const ClubEventsPage = () => {
   const [club, setClub] = useState(null);
   const [proposals, setProposals] = useState([]);
   const [events, setEvents] = useState([]);
-  const [activeTab, setActiveTab] = useState('PROPOSALS'); // 'PROPOSALS' | 'EVENTS'
+  const [activeTab, setActiveTab] = useState('PROPOSALS'); // 'PROPOSALS' | 'EVENTS' | 'CALENDAR'
   const [showModal, setShowModal] = useState(false);
+
+  const getCountdownLabel = (dateVal) => {
+    if (!dateVal) return null;
+    const diffDays = Math.ceil((new Date(dateVal).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+    if (diffDays < 0) return 'Completed';
+    if (diffDays === 0) return 'Today';
+    if (diffDays === 1) return 'Tomorrow';
+    return `In ${diffDays} days`;
+  };
   const [submitting, setSubmitting] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
@@ -160,6 +170,14 @@ const ClubEventsPage = () => {
           >
             Approved Club Events ({events.length})
           </button>
+          <button
+            onClick={() => setActiveTab('CALENDAR')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+              activeTab === 'CALENDAR' ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Event Calendar
+          </button>
         </div>
 
         {activeTab === 'EVENTS' && events.length > 0 && (
@@ -268,9 +286,16 @@ const ClubEventsPage = () => {
                     <h3 className="text-base font-bold text-white">{ev.title}</h3>
                     <p className="text-xs text-slate-400 mt-1">{ev.description}</p>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase">
-                    {ev.status}
-                  </span>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase">
+                      {ev.status}
+                    </span>
+                    {getCountdownLabel(ev.date || ev.eventDate) && (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[10px] font-mono font-bold">
+                        {getCountdownLabel(ev.date || ev.eventDate)}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div className="flex flex-wrap gap-4 text-xs text-slate-300">
                   <span>📅 {new Date(ev.date).toLocaleDateString()} ({ev.startTime})</span>
@@ -283,6 +308,21 @@ const ClubEventsPage = () => {
             ))
           )}
         </div>
+      )}
+
+      {/* Interactive Club Event Calendar */}
+      {activeTab === 'CALENDAR' && (
+        <DashboardCalendar
+          events={events}
+          calendarEntries={proposals.map((p) => ({
+            _id: p._id,
+            title: `${p.title} (${p.status})`,
+            date: p.proposedDate,
+            type: p.status === 'APPROVED' ? 'CLUB_EVENT' : 'EVENT',
+            venue: p.venue,
+          }))}
+          calendarLink="/club/events"
+        />
       )}
 
       {/* Submit Proposal Modal */}

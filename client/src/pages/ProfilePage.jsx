@@ -103,7 +103,7 @@ const ProfilePage = () => {
         
         {/* Left 5 cols: Identity Pass Card */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="p-7 rounded-3xl bg-gradient-to-br from-[#070E24] via-[#121E42] to-[#0B132B] border border-cyan-400/25 text-white shadow-2xl relative overflow-hidden space-y-6">
+          <div className="campus-pass-dark p-7 rounded-3xl bg-gradient-to-br from-[#070E24] via-[#121E42] to-[#0B132B] border border-cyan-400/25 text-white shadow-2xl relative overflow-hidden space-y-6">
             
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">

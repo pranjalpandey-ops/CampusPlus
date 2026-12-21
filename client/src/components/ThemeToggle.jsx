@@ -5,11 +5,11 @@ import { useTheme } from '../context/ThemeContext';
 
 export default function ThemeToggle({ compact = false }) {
   const prefersReducedMotion = useReducedMotion();
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark, toggleTheme, roleTheme } = useTheme();
   const label = isDark ? 'Dark' : 'Light';
   const ActiveIcon = isDark ? Moon : Sun;
-  const tint = isDark ? 'text-cyan-300' : 'text-amber-500';
-  const glow = isDark ? 'rgba(34, 211, 238, 0.25)' : 'rgba(245, 158, 11, 0.28)';
+  const tint = isDark ? 'text-amber-300' : 'text-amber-500';
+  const glow = 'var(--accent-glow)';
 
   return (
     <motion.button
@@ -17,7 +17,7 @@ export default function ThemeToggle({ compact = false }) {
       onClick={toggleTheme}
       whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
       aria-label={`Switch theme (current: ${label})`}
-      title={`Switch to ${isDark ? 'Light' : 'Dark'} Mode`}
+      title={`${roleTheme?.name || 'Campus+'} (${label}) — click for ${isDark ? 'Light' : 'Dark'} mode`}
       style={{ boxShadow: `0 0 18px -6px ${glow}` }}
       className={`relative overflow-hidden inline-flex items-center justify-center rounded-xl bg-[var(--glass-fill)] border border-[var(--glass-border)] hover:border-[var(--border-strong)] backdrop-blur-md transition cursor-pointer shrink-0 ${
         compact ? 'w-9 h-9' : 'w-9 h-9 sm:w-10 sm:h-10'

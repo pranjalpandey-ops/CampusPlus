@@ -24,6 +24,7 @@ const VenueBooking = require('../models/VenueBooking');
 const Order = require('../models/Order');
 const Payment = require('../models/Payment');
 const StudyNote = require('../models/StudyNote');
+const StudyPodBooking = require('../models/StudyPodBooking');
 
 const cacheService = require('../services/cacheService');
 const storageService = require('../services/storageService');
@@ -79,6 +80,7 @@ describe('Campus+ Production Architecture & Workflow Suite', () => {
       Order.syncIndexes(),
       Payment.syncIndexes(),
       StudyNote.syncIndexes(),
+      StudyPodBooking.syncIndexes(),
     ]);
 
     canteenDoc = await Canteen.create({
@@ -683,5 +685,113 @@ describe('Campus+ Production Architecture & Workflow Suite', () => {
       body: { activeStatus: true },
     });
     assert.equal(reactivate.status, 200);
+  });
+
+  it('prevents concurrent double-booking of study pods and enforces cancellation authorization', async () => {
+    const today = new Date().toISOString().split('T')[0];
+
+    const [p1, p2] = await Promise.all([
+      apiRequest('/api/library/reserve-pod', {
+        method: 'POST',
+        token: studentA.token,
+        body: {
+          podNumber: '205',
+          zone: 'Deep Focus Pod Cluster A',
+          timeSlot: '6:00 PM - 7:30 PM',
+          bookingDate: today,
+        },
+      }),
+      apiRequest('/api/library/reserve-pod', {
+        method: 'POST',
+        token: studentB.token,
+        body: {
+          podNumber: '205',
+          zone: 'Deep Focus Pod Cluster A',
+          timeSlot: '6:00 PM - 7:30 PM',
+          bookingDate: today,
+        },
+      }),
+    ]);
+
+    const statuses = [p1.status, p2.status].sort();
+    assert.deepEqual(statuses, [201, 409]);
+
+    const winnerBooking = p1.status === 201 ? p1.data.booking : p2.data.booking;
+    const ownerToken = p1.status === 201 ? studentA.token : studentB.token;
+    const otherToken = p1.status === 201 ? studentB.token : studentA.token;
+
+    // Listing endpoint reflects active reservation
+    const podsList = await apiRequest(`/api/library/pods?date=${today}`, {
+      token: studentA.token,
+    });
+    assert.equal(podsList.status, 200);
+    assert.ok(podsList.data.bookings.some((b) => String(b._id) === String(winnerBooking._id)));
+
+    // Another student cannot cancel someone else's pod reservation
+    const unauthCancel = await apiRequest(`/api/library/pods/${winnerBooking._id}`, {
+      method: 'DELETE',
+      token: otherToken,
+    });
+    assert.equal(unauthCancel.status, 403);
+
+    // Owner cancels cleanly, freeing the slot for re-reservation
+    const ownerCancel = await apiRequest(`/api/library/pods/${winnerBooking._id}`, {
+      method: 'DELETE',
+      token: ownerToken,
+    });
+    assert.equal(ownerCancel.status, 200);
+
+    const rebook = await apiRequest('/api/library/reserve-pod', {
+      method: 'POST',
+      token: otherToken,
+      body: {
+        podNumber: '205',
+        zone: 'Deep Focus Pod Cluster A',
+        timeSlot: '6:00 PM - 7:30 PM',
+        bookingDate: today,
+      },
+    });
+    assert.equal(rebook.status, 201);
+  });
+
+  it('blocks duplicate canteen order submissions via idempotencyKey without double-deducting stock', async () => {
+    const tempDish = await MenuItem.create({
+      name: 'Idempotent Paneer Wrap',
+      description: 'Wrap for duplicate submission test',
+      price: 90,
+      image: '/uploads/food/paneer-wrap.jpg',
+      category: 'Snacks',
+      canteen: canteenDoc._id,
+      availableQuantity: 4,
+      totalStock: 10,
+      isAvailable: true,
+    });
+
+    const idempotencyKey = `idem-${Date.now()}`;
+    const first = await apiRequest('/api/orders', {
+      method: 'POST',
+      token: studentA.token,
+      body: {
+        items: [{ _id: String(tempDish._id), quantity: 1 }],
+        pickupTime: 'Now',
+        idempotencyKey,
+      },
+    });
+    assert.equal(first.status, 201);
+
+    const duplicate = await apiRequest('/api/orders', {
+      method: 'POST',
+      token: studentA.token,
+      body: {
+        items: [{ _id: String(tempDish._id), quantity: 1 }],
+        pickupTime: 'Now',
+        idempotencyKey,
+      },
+    });
+    assert.equal(duplicate.status, 409);
+    assert.equal(duplicate.data.duplicate, true);
+
+    const refreshedDish = await MenuItem.findById(tempDish._id);
+    assert.equal(refreshedDish.availableQuantity, 3);
   });
 });

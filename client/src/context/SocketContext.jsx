@@ -5,8 +5,11 @@ import { useAuth } from './AuthContext';
 const SocketContext = createContext({ socket: null, connected: false });
 
 const getSocketBaseUrl = () => {
-  const apiEnv = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-  return apiEnv.replace(/\/api\/?$/, '');
+  const apiEnv =
+    import.meta.env.VITE_API_BASE_URL ||
+    import.meta.env.VITE_API_URL ||
+    'http://localhost:5000/api';
+  return apiEnv.replace(/\/+$/, '').replace(/\/api$/, '');
 };
 
 export const SocketProvider = ({ children }) => {

@@ -1025,28 +1025,123 @@ const updateFineStatus = async (req, res) => {
   }
 };
 
+const getStudyPods = async (req, res) => {
+  try {
+    const resolvedDate = (req.query.date || new Date().toISOString().split('T')[0]).trim();
+    const filter = {
+      bookingDate: resolvedDate,
+      status: { $in: ['RESERVED', 'OCCUPIED'] },
+    };
+    if (req.query.zone) {
+      filter.zone = req.query.zone;
+    }
+
+    const bookings = await StudyPodBooking.find(filter)
+      .populate('user', 'name enrollmentNo role')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const myBookings = await StudyPodBooking.find({
+      user: req.user._id,
+      status: { $in: ['RESERVED', 'OCCUPIED'] },
+    })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      date: resolvedDate,
+      bookings,
+      myBookings,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 const reserveStudyPod = async (req, res) => {
   try {
-    const { podNumber, zone, timeSlot } = req.body;
+    const { podNumber, zone, timeSlot, bookingDate } = req.body;
+    const resolvedPod = String(podNumber || '204').trim();
+    const resolvedZone = zone || 'Deep Focus Pod Cluster A';
+    const resolvedSlot = (timeSlot || '6:00 PM - 7:30 PM').trim();
+    const resolvedDate = (bookingDate || new Date().toISOString().split('T')[0]).trim();
+
+    const conflict = await StudyPodBooking.findOne({
+      podNumber: resolvedPod,
+      zone: resolvedZone,
+      timeSlot: resolvedSlot,
+      bookingDate: resolvedDate,
+      status: { $in: ['RESERVED', 'OCCUPIED'] },
+    });
+
+    if (conflict) {
+      return res.status(409).json({
+        success: false,
+        message: `Pod #${resolvedPod} in ${resolvedZone} is already reserved for ${resolvedSlot} on ${resolvedDate}.`,
+      });
+    }
+
     const booking = await StudyPodBooking.create({
-      podNumber: podNumber || '204',
-      zone: zone || 'Deep Focus Pod Cluster A',
+      podNumber: resolvedPod,
+      zone: resolvedZone,
       user: req.user._id,
-      timeSlot: timeSlot || '6:00 PM - 7:30 PM',
+      bookingDate: resolvedDate,
+      timeSlot: resolvedSlot,
       status: 'RESERVED',
     });
 
     await createNotification({
       userId: req.user._id,
       title: '🎧 Study Pod Reserved',
-      message: `Pod #${booking.podNumber} in ${booking.zone} reserved for ${booking.timeSlot}. Instant Pass: ${booking.instantPassCode}`,
+      message: `Pod #${booking.podNumber} in ${booking.zone} reserved for ${booking.timeSlot} (${booking.bookingDate}). Instant Pass: ${booking.instantPassCode}`,
       type: 'library',
       link: '/library',
     });
 
+    emitGlobal('library:updated', { type: 'POD_RESERVED', booking });
+
     return res.status(201).json({
       success: true,
       message: 'Study Pod booked instantly!',
+      booking,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: 'This Study Pod slot was just reserved by another student.',
+      });
+    }
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+const cancelStudyPod = async (req, res) => {
+  try {
+    const booking = await StudyPodBooking.findById(req.params.id);
+    if (!booking) {
+      return res.status(404).json({ success: false, message: 'Study pod reservation not found.' });
+    }
+
+    const isStaff = ['librarian', 'library_admin', 'super_admin'].includes(req.user.role);
+    if (String(booking.user) !== String(req.user._id) && !isStaff) {
+      return res.status(403).json({ success: false, message: 'Access denied for this reservation.' });
+    }
+
+    if (booking.status === 'CANCELLED') {
+      return res.status(400).json({ success: false, message: 'Reservation is already cancelled.' });
+    }
+
+    booking.status = 'CANCELLED';
+    await booking.save();
+
+    emitGlobal('library:updated', { type: 'POD_CANCELLED', bookingId: booking._id });
+
+    return res.status(200).json({
+      success: true,
+      message: `Study Pod #${booking.podNumber} reservation cancelled.`,
       booking,
     });
   } catch (error) {
@@ -1167,7 +1262,9 @@ module.exports = {
   renewBook,
   returnBook,
   updateFineStatus,
+  getStudyPods,
   reserveStudyPod,
+  cancelStudyPod,
   createBook,
   updateBook,
   deleteBook,

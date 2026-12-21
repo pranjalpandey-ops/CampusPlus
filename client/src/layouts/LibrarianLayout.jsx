@@ -86,9 +86,9 @@ const LibrarianLayout = () => {
     const isSlim = collapsed && !isMobile;
 
     return (
-      <div className="flex flex-col h-full justify-between">
+      <div className="flex flex-col h-full min-h-0">
         {/* Top Brand + Nav Groups */}
-        <div className="p-3.5 space-y-5 overflow-y-auto">
+        <div className="flex-1 min-h-0 p-3.5 space-y-5 overflow-y-auto">
           {/* Brand Row */}
           <div className="flex items-center justify-between gap-2 px-1">
             {!isSlim && (
@@ -146,18 +146,31 @@ const LibrarianLayout = () => {
                       to={item.path}
                       onClick={() => setMobileOpen(false)}
                       title={isSlim ? item.label : undefined}
-                      className={`group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                      style={
                         active
-                          ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 shadow-sm'
-                          : 'text-slate-300 hover:text-white hover:bg-white/[0.06] border border-transparent'
+                          ? {
+                              backgroundColor: 'rgba(255, 255, 255, 0.14)',
+                              borderColor: 'var(--role-accent)',
+                              color: '#FFFFFF',
+                            }
+                          : undefined
+                      }
+                      className={`group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all border ${
+                        active
+                          ? 'shadow-sm'
+                          : 'text-white/75 hover:text-white hover:bg-white/[0.08] border-transparent'
                       } ${isSlim ? 'justify-center px-0' : ''}`}
                     >
                       {active && !isSlim && (
-                        <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-cyan-400" />
+                        <span
+                          className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r"
+                          style={{ backgroundColor: 'var(--role-accent)' }}
+                        />
                       )}
                       <Icon
+                        style={active ? { color: 'var(--role-accent)' } : undefined}
                         className={`w-4 h-4 shrink-0 transition-colors ${
-                          active ? 'text-cyan-400' : 'text-slate-400 group-hover:text-slate-200'
+                          active ? '' : 'text-white/60 group-hover:text-white'
                         }`}
                       />
                       {!isSlim && <span className="truncate">{item.label}</span>}
@@ -170,15 +183,33 @@ const LibrarianLayout = () => {
         </div>
 
         {/* Bottom Librarian Profile + Controls */}
-        <div className="p-3.5 border-t border-slate-800/90 space-y-2.5 bg-[#080F1E]">
+        <div
+          className="shrink-0 p-3.5 border-t space-y-2.5"
+          style={{
+            backgroundColor: 'var(--role-sidebar-surface)',
+            borderColor: 'var(--role-sidebar-border)',
+          }}
+        >
           {!isSlim && (
-            <div className="flex items-center gap-2.5 p-2 rounded-lg bg-[#131E36] border border-slate-800">
-              <div className="w-8 h-8 rounded-lg bg-sky-600/20 border border-sky-400/30 text-cyan-300 flex items-center justify-center font-bold text-xs shrink-0">
+            <div
+              className="flex items-center gap-2.5 p-2 rounded-lg bg-black/20 border"
+              style={{ borderColor: 'var(--role-sidebar-border)' }}
+            >
+              <div
+                className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0"
+                style={{
+                  backgroundColor: 'var(--role-primary)',
+                  color: 'var(--role-primary-fg)',
+                }}
+              >
                 {user?.name?.charAt(0) || 'L'}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-white truncate">{user?.name || 'Librarian'}</p>
-                <p className="text-[10px] font-mono text-cyan-400 uppercase tracking-wider truncate">
+                <p
+                  className="text-[10px] font-mono uppercase tracking-wider truncate"
+                  style={{ color: 'var(--role-accent)' }}
+                >
                   {user?.role || 'librarian'}
                 </p>
               </div>
@@ -189,7 +220,7 @@ const LibrarianLayout = () => {
             <Link
               to="/login"
               onClick={() => setMobileOpen(false)}
-              className="flex-1 w-full flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-xs font-medium transition"
+              className="flex-1 w-full flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-white border border-white/10 text-xs font-medium transition"
               title="Switch Role"
             >
               <Repeat className="w-3.5 h-3.5 shrink-0" />
@@ -202,7 +233,7 @@ const LibrarianLayout = () => {
                 logout();
                 navigate('/login');
               }}
-              className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-medium transition cursor-pointer ${
+              className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 border border-rose-400/30 text-xs font-medium transition cursor-pointer ${
                 isSlim ? 'w-full' : ''
               }`}
               title="Sign Out"
@@ -216,11 +247,15 @@ const LibrarianLayout = () => {
   };
 
   return (
-    <div className="librarian-saas-shell relative min-h-screen flex bg-[#F8FAFC] dark:bg-[#060B18] text-slate-900 dark:text-slate-100">
-      <Ambient3DBackground accent="cyan" />
-      {/* Desktop Fixed / Sticky Left Deep-Navy Sidebar */}
+    <div className="librarian-saas-shell relative min-h-screen flex bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <Ambient3DBackground accent="purple" />
+      {/* Desktop Fixed / Sticky Left Role-Themed Sidebar */}
       <aside
-        className={`librarian-sidebar relative z-20 hidden lg:block sticky top-0 h-screen shrink-0 bg-[#070C1B]/95 backdrop-blur-xl border-r border-slate-800/80 transition-all duration-200 select-none ${
+        style={{
+          backgroundColor: 'var(--role-sidebar)',
+          borderColor: 'var(--role-sidebar-border)',
+        }}
+        className={`librarian-sidebar relative z-20 hidden lg:block sticky top-0 h-screen shrink-0 backdrop-blur-xl border-r transition-all duration-200 select-none ${
           collapsed ? 'w-20' : 'w-72'
         }`}
       >
@@ -230,11 +265,15 @@ const LibrarianLayout = () => {
       {/* Mobile Drawer Overlay Sidebar */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden bg-slate-950/60 backdrop-blur-xs flex"
+          className="fixed inset-0 z-50 lg:hidden bg-black/60 backdrop-blur-xs flex"
           onClick={() => setMobileOpen(false)}
         >
           <aside
-            className="librarian-sidebar w-64 h-full bg-[#0B1324] border-r border-slate-800 shadow-2xl"
+            style={{
+              backgroundColor: 'var(--role-sidebar)',
+              borderColor: 'var(--role-sidebar-border)',
+            }}
+            className="librarian-sidebar w-64 h-full border-r shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {renderSidebarBody(true)}

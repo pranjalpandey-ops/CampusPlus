@@ -46,16 +46,24 @@ const SuperAdminDashboard = () => {
     totalRevenue: 0,
   });
   const [dailyAnalytics, setDailyAnalytics] = useState([]);
+  const [health, setHealth] = useState(null);
+  const [recentLogs, setRecentLogs] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStats = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await api.get('/admin/stats');
-      if (res.data.success) {
-        if (res.data.stats) setStats(res.data.stats);
-        setDailyAnalytics(res.data.dailyAnalytics || []);
+      const [statsRes, healthRes, logsRes] = await Promise.all([
+        api.get('/admin/stats'),
+        api.get('/health').catch(() => null),
+        api.get('/admin/audit-logs?limit=5').catch(() => null),
+      ]);
+      if (statsRes.data.success) {
+        if (statsRes.data.stats) setStats(statsRes.data.stats);
+        setDailyAnalytics(statsRes.data.dailyAnalytics || []);
       }
+      if (healthRes?.data) setHealth(healthRes.data);
+      if (logsRes?.data?.logs) setRecentLogs(logsRes.data.logs.slice(0, 5));
     } catch (err) {
       console.warn('Admin stats notice:', err.message);
     } finally {
@@ -234,6 +242,68 @@ const SuperAdminDashboard = () => {
               </span>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* System Service Health & Recent Admin Activity */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-5 bg-slate-900/60 border border-slate-800 rounded-3xl p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <Activity className="w-5 h-5 text-emerald-400" />
+              <h3 className="text-base font-bold text-white">Service Health Monitor</h3>
+            </div>
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-400 uppercase">
+              {health?.status || 'Checking'}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            {[
+              { name: 'MongoDB', status: health?.services?.mongodb?.status || '—' },
+              { name: 'Cache / Redis', status: health?.services?.redis?.mode || health?.services?.redis?.status || '—' },
+              { name: 'Storage', status: health?.services?.storage?.provider || 'local' },
+              { name: 'Realtime', status: health?.realtime || 'socket.io' },
+            ].map((svc) => (
+              <div key={svc.name} className="p-3 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-1">
+                <p className="text-[11px] text-slate-400 font-semibold">{svc.name}</p>
+                <p className="text-[11px] font-mono font-bold text-white break-words">{svc.status}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-7 bg-slate-900/60 border border-slate-800 rounded-3xl p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <ShieldAlert className="w-5 h-5 text-purple-400" />
+              <h3 className="text-base font-bold text-white">Recent Administrative Activity</h3>
+            </div>
+            <Link to="/super-admin/audit-logs" className="text-xs font-bold text-purple-400 hover:underline">
+              View All Logs →
+            </Link>
+          </div>
+          {recentLogs.length === 0 ? (
+            <p className="text-xs text-slate-400 py-6 text-center">No recent audit activity logged.</p>
+          ) : (
+            <div className="space-y-2.5">
+              {recentLogs.map((log) => (
+                <div
+                  key={log._id}
+                  className="p-3 rounded-2xl bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-3 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-white truncate">{log.summary}</p>
+                    <p className="text-[11px] text-slate-400 font-mono truncate">
+                      {log.actorName || 'System'} · {log.module || log.action}
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-mono text-slate-400 shrink-0">
+                    {log.createdAt ? new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

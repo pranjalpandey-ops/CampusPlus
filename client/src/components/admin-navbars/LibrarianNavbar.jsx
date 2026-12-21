@@ -121,7 +121,10 @@ export default function LibrarianNavbar({ onOpenMobileSidebar }) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-14 bg-white/95 dark:bg-[#0B1324]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-3">
+      <header
+        className="sticky top-0 z-30 h-14 backdrop-blur-md border-b px-4 sm:px-6 flex items-center justify-between gap-3"
+        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+      >
         {/* Left: Mobile Drawer Trigger + Breadcrumbs */}
         <div className="flex items-center gap-3 min-w-0">
           <button

@@ -34,10 +34,16 @@ export default function ClubSubAdminNavbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 h-14 bg-slate-900/95 backdrop-blur-md border-b border-slate-800/80 text-white px-4 sm:px-6 flex items-center justify-between gap-3">
+    <header
+      className="sticky top-0 z-40 h-14 backdrop-blur-md border-b text-white px-4 sm:px-6 flex items-center justify-between gap-3"
+      style={{ backgroundColor: 'var(--role-sidebar, #500724)', borderColor: 'var(--role-sidebar-border, rgba(214,185,140,0.22))' }}
+    >
       <Link to="/club-sub-admin" className="flex items-center gap-2.5 group min-w-0">
-        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-500 to-indigo-600 flex items-center justify-center shadow-sm">
-          <ShieldCheck className="w-4 h-4 text-white" />
+        <div
+          className="w-8 h-8 rounded-xl flex items-center justify-center shadow-sm"
+          style={{ backgroundColor: 'var(--role-primary, #9F1239)', color: 'var(--role-primary-fg, #FFFFFF)' }}
+        >
+          <ShieldCheck className="w-4 h-4" />
         </div>
         <span className="text-sm sm:text-base font-bold tracking-tight text-white truncate">
           {clubTitle}
@@ -51,20 +57,24 @@ export default function ClubSubAdminNavbar() {
         <div className="relative">
           <button
             onClick={() => setProfileOpen(!profileOpen)}
-            className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition text-left cursor-pointer"
+            className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl border transition text-left cursor-pointer hover:opacity-90"
+            style={{ backgroundColor: 'var(--role-sidebar-surface, #6B0E34)', borderColor: 'var(--role-sidebar-border, rgba(214,185,140,0.22))' }}
           >
-            <div className="w-7 h-7 rounded-lg bg-pink-600 flex items-center justify-center font-bold text-white text-xs">
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs"
+              style={{ backgroundColor: 'var(--role-primary, #9F1239)', color: 'var(--role-primary-fg, #FFFFFF)' }}
+            >
               {user?.name?.charAt(0) || 'S'}
             </div>
             <div className="hidden lg:block">
               <p className="text-xs font-bold text-white leading-tight truncate max-w-[100px]">
                 {user?.name?.split(' ')[0] || 'Sub-Admin'}
               </p>
-              <p className="text-[10px] text-slate-400 font-medium leading-none">
+              <p className="text-[10px] font-medium leading-none" style={{ color: 'var(--role-accent, #D6B98C)' }}>
                 Club Sub-Admin
               </p>
             </div>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 ml-0.5" />
+            <ChevronDown className="w-3.5 h-3.5 text-slate-300 ml-0.5" />
           </button>
 
           {profileOpen && (

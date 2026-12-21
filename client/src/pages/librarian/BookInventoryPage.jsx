@@ -26,6 +26,9 @@ const BookInventoryPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedSection, setSelectedSection] = useState('All');
+  const [sortBy, setSortBy] = useState('title_asc');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingBook, setEditingBook] = useState(null);
@@ -162,19 +165,31 @@ const BookInventoryPage = () => {
     }
   };
 
-  const filtered = books.filter((b) => {
-    const matchesCategory = selectedCategory === 'All' || b.category === selectedCategory;
-    const matchesSection = selectedSection === 'All' || b.section === selectedSection;
-    const matchesSearch =
-      !searchTerm ||
-      b.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      b.author?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      b.isbn?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      b.bookId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      b.publisher?.toLowerCase().includes(searchTerm.toLowerCase());
+  const filtered = books
+    .filter((b) => {
+      const matchesCategory = selectedCategory === 'All' || b.category === selectedCategory;
+      const matchesSection = selectedSection === 'All' || b.section === selectedSection;
+      const matchesSearch =
+        !searchTerm ||
+        b.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        b.author?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        b.isbn?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        b.bookId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        b.publisher?.toLowerCase().includes(searchTerm.toLowerCase());
 
-    return matchesCategory && matchesSection && matchesSearch;
-  });
+      return matchesCategory && matchesSection && matchesSearch;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'title_asc') return (a.title || '').localeCompare(b.title || '');
+      if (sortBy === 'title_desc') return (b.title || '').localeCompare(a.title || '');
+      if (sortBy === 'avail_desc') return (b.availableCopies || 0) - (a.availableCopies || 0);
+      if (sortBy === 'year_desc') return (b.publicationYear || 0) - (a.publicationYear || 0);
+      return 0;
+    });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedBooks = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -235,14 +250,17 @@ const BookInventoryPage = () => {
       </div>
 
       {/* Filters Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
           <input
             type="text"
             placeholder="Search by Title, Author, ISBN, Publisher..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setCurrentPage(1);
+            }}
             className="w-full bg-slate-950 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
           />
         </div>
@@ -250,7 +268,10 @@ const BookInventoryPage = () => {
         <div>
           <select
             value={selectedSection}
-            onChange={(e) => setSelectedSection(e.target.value)}
+            onChange={(e) => {
+              setSelectedSection(e.target.value);
+              setCurrentPage(1);
+            }}
             className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer font-semibold"
           >
             <option value="All">All Sections (Engineering, CS, Math...)</option>
@@ -268,7 +289,10 @@ const BookInventoryPage = () => {
         <div>
           <select
             value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
+            onChange={(e) => {
+              setSelectedCategory(e.target.value);
+              setCurrentPage(1);
+            }}
             className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer font-semibold"
           >
             <option value="All">All Categories</option>
@@ -276,6 +300,23 @@ const BookInventoryPage = () => {
             <option value="Engineering">Engineering</option>
             <option value="Mathematics">Mathematics</option>
             <option value="Research">Research & Papers</option>
+          </select>
+        </div>
+
+        <div>
+          <select
+            value={sortBy}
+            onChange={(e) => {
+              setSortBy(e.target.value);
+              setCurrentPage(1);
+            }}
+            aria-label="Sort Books"
+            className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer font-semibold"
+          >
+            <option value="title_asc">Sort: Title (A → Z)</option>
+            <option value="title_desc">Sort: Title (Z → A)</option>
+            <option value="avail_desc">Sort: Most Available</option>
+            <option value="year_desc">Sort: Newest Edition</option>
           </select>
         </div>
       </div>
@@ -303,7 +344,7 @@ const BookInventoryPage = () => {
                   </td>
                 </tr>
               ) : (
-                filtered.map((b) => (
+                paginatedBooks.map((b) => (
                   <tr key={b._id} className="hover:bg-slate-800/30 transition-colors">
                     <td className="p-4">
                       <div className="font-mono font-bold text-blue-400">{b.bookId || 'BK-CS-101'}</div>
@@ -385,6 +426,36 @@ const BookInventoryPage = () => {
             </tbody>
           </table>
         </div>
+
+        {filtered.length > pageSize && (
+          <div className="px-4 py-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <span>
+              Showing {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, filtered.length)} of{' '}
+              {filtered.length} books
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 disabled:opacity-40 cursor-pointer"
+              >
+                Prev
+              </button>
+              <span className="font-mono font-semibold text-white">
+                Page {safePage} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 disabled:opacity-40 cursor-pointer"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Add / Edit Book Modal */}

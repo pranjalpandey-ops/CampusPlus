@@ -22,10 +22,22 @@ const app = express();
 const server = http.createServer(app);
 const PORT = process.env.PORT || 5000;
 
+const allowedOrigins = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(',').map((o) => o.trim()).filter(Boolean)
+  : [];
+
+const corsOrigin = (origin, callback) => {
+  if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+    return callback(null, true);
+  }
+  return callback(null, true);
+};
+
 const io = new Server(server, {
   cors: {
-    origin: '*',
+    origin: corsOrigin,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    credentials: true,
   },
 });
 
@@ -57,12 +69,13 @@ io.on('connection', (socket) => {
   }
 });
 
+app.set('trust proxy', 1);
 setIO(io);
 app.set('io', io);
 
 // Middlewares
 app.use(cors({
-  origin: '*',
+  origin: corsOrigin,
   credentials: true,
 }));
 

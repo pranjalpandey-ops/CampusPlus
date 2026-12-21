@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNotifications } from '../context/NotificationContext';
 import { useSocket } from '../context/SocketContext';
 import api from '../services/api';
+import NotePreviewModal from '../components/NotePreviewModal';
 import {
   FileText,
   Download,
@@ -10,6 +11,7 @@ import {
   UserCheck,
   ExternalLink,
   Calendar,
+  Eye,
 } from 'lucide-react';
 
 function formatBytes(bytes) {
@@ -27,6 +29,7 @@ export default function StudyNotesPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [subjectFilter, setSubjectFilter] = useState('ALL');
+  const [previewNote, setPreviewNote] = useState(null);
 
   const fetchNotes = useCallback(async () => {
     try {
@@ -214,6 +217,14 @@ export default function StudyNotesPage() {
                   </span>
 
                   <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewNote(note)}
+                      className="p-2 rounded-xl border border-[var(--glass-border)] text-[var(--heading)] hover:bg-[var(--glass-fill)] transition cursor-pointer"
+                      title="Preview Document"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                    </button>
                     {note.externalLink && (
                       <a
                         href={note.externalLink}
@@ -242,6 +253,12 @@ export default function StudyNotesPage() {
           </div>
         )}
       </div>
+
+      <NotePreviewModal
+        note={previewNote}
+        onClose={() => setPreviewNote(null)}
+        onDownload={handleDownload}
+      />
     </div>
   );
 }

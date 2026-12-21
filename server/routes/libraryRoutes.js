@@ -15,7 +15,9 @@ const {
   renewBook,
   returnBook,
   updateFineStatus,
+  getStudyPods,
   reserveStudyPod,
+  cancelStudyPod,
   createBook,
   updateBook,
   deleteBook,
@@ -29,7 +31,9 @@ router.get('/library/my-books', protect, getMyLibrary);
 router.post('/library/issue', protect, issueBook);
 router.post('/library/renew/:transactionId', protect, renewBook);
 router.post('/library/return', protect, returnBook);
+router.get('/library/pods', protect, getStudyPods);
 router.post('/library/reserve-pod', protect, reserveStudyPod);
+router.delete('/library/pods/:id', protect, cancelStudyPod);
 router.get('/library/journals', protect, getJournals);
 
 // Dedicated Librarian & Super Admin Portal Endpoints

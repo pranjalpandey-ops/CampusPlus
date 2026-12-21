@@ -46,6 +46,7 @@ const orderSchema = new mongoose.Schema(
     },
     razorpayOrderId: { type: String },
     razorpayPaymentId: { type: String },
+    idempotencyKey: { type: String },
     verifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     verifiedByName: { type: String },
     verifiedAt: { type: Date },
@@ -59,5 +60,12 @@ orderSchema.index({ canteen: 1, status: 1, createdAt: -1 });
 orderSchema.index({ verificationCode: 1, verificationStatus: 1 });
 orderSchema.index({ razorpayOrderId: 1 }, { sparse: true });
 orderSchema.index({ razorpayPaymentId: 1 }, { unique: true, sparse: true });
+orderSchema.index(
+  { user: 1, idempotencyKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { idempotencyKey: { $type: 'string' } },
+  }
+);
 
 module.exports = mongoose.model('Order', orderSchema);

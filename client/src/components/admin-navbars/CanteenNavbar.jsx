@@ -37,7 +37,10 @@ export default function CanteenNavbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-amber-500/20 text-white shadow-xl">
+    <header
+      className="sticky top-0 z-40 backdrop-blur-md border-b text-white shadow-xl"
+      style={{ backgroundColor: 'var(--role-sidebar, #431407)', borderColor: 'var(--role-sidebar-border, rgba(253,186,116,0.22))' }}
+    >
       {/* Top Brand & Controls */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-4">
@@ -45,14 +48,17 @@ export default function CanteenNavbar() {
           {/* Brand & Outlet Identifier */}
           <div className="flex items-center gap-3">
             <Link to="/canteen/dashboard" className="flex items-center gap-2.5 group">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 p-0.5 shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform flex items-center justify-center">
-                <UtensilsCrossed className="w-5 h-5 text-white" />
+              <div
+                className="w-10 h-10 rounded-2xl p-0.5 shadow-md group-hover:scale-105 transition-transform flex items-center justify-center"
+                style={{ backgroundColor: 'var(--role-primary, #C2410C)', color: 'var(--role-primary-fg, #FFFFFF)' }}
+              >
+                <UtensilsCrossed className="w-5 h-5" />
               </div>
               <div>
                 <span className="notranslate text-base font-extrabold tracking-tight text-white block leading-tight">
-                  Campus<span className="text-amber-400">+</span> Dining
+                  Campus<span style={{ color: 'var(--role-accent, #FDBA74)' }}>+</span> Dining
                 </span>
-                <p className="text-[11px] text-amber-300/80 font-medium truncate max-w-[200px] sm:max-w-none">
+                <p className="text-[11px] font-medium truncate max-w-[200px] sm:max-w-none" style={{ color: 'var(--role-accent, #FDBA74)' }}>
                   {canteenDisplayName}
                 </p>
               </div>
@@ -63,7 +69,8 @@ export default function CanteenNavbar() {
           <div className="flex items-center gap-2.5">
             <Link
               to="/canteen/verify"
-              className="hidden md:flex px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition items-center gap-1.5 shadow-md shadow-amber-500/20"
+              className="hidden md:flex px-3 py-1.5 rounded-xl text-xs font-bold transition items-center gap-1.5 shadow-md hover:opacity-90"
+              style={{ backgroundColor: 'var(--role-primary, #C2410C)', color: 'var(--role-primary-fg, #FFFFFF)' }}
             >
               <KeyRound className="w-3.5 h-3.5" />
               <span>Verify 6-Digit Code</span>
@@ -75,20 +82,24 @@ export default function CanteenNavbar() {
             <div className="relative">
               <button
                 onClick={() => setProfileOpen(!profileOpen)}
-                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-amber-500/30 transition text-left"
+                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-2xl border transition text-left hover:opacity-90 cursor-pointer"
+                style={{ backgroundColor: 'var(--role-sidebar-surface, #5B1E0B)', borderColor: 'var(--role-sidebar-border, rgba(253,186,116,0.22))' }}
               >
-                <div className="w-7 h-7 rounded-xl bg-amber-600 flex items-center justify-center font-bold text-white text-xs">
+                <div
+                  className="w-7 h-7 rounded-xl flex items-center justify-center font-bold text-xs"
+                  style={{ backgroundColor: 'var(--role-primary, #C2410C)', color: 'var(--role-primary-fg, #FFFFFF)' }}
+                >
                   {user?.name?.charAt(0) || 'C'}
                 </div>
                 <div className="hidden lg:block">
                   <p className="text-xs font-bold text-white leading-tight truncate max-w-[100px]">
                     {user?.name?.split(' ')[0] || 'Vendor'}
                   </p>
-                  <p className="text-[10px] text-amber-400 font-semibold leading-none">
+                  <p className="text-[10px] font-semibold leading-none" style={{ color: 'var(--role-accent, #FDBA74)' }}>
                     Canteen Owner
                   </p>
                 </div>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 ml-0.5" />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-300 ml-0.5" />
               </button>
 
               {profileOpen && (

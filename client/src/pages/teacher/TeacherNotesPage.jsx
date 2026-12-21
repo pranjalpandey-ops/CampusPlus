@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { useSocket } from '../../context/SocketContext';
 import api from '../../services/api';
+import NotePreviewModal from '../../components/NotePreviewModal';
 import {
   FileUp,
   FileText,
@@ -14,6 +15,7 @@ import {
   Link as LinkIcon,
   X,
   UploadCloud,
+  Eye,
 } from 'lucide-react';
 
 function formatBytes(bytes) {
@@ -32,6 +34,8 @@ export default function TeacherNotesPage() {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [previewNote, setPreviewNote] = useState(null);
   const [viewScope, setViewScope] = useState('MINE');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
@@ -89,6 +93,7 @@ export default function TeacherNotesPage() {
 
     try {
       setSubmitting(true);
+      setUploadProgress(0);
       const data = new FormData();
       data.append('title', form.title.trim());
       data.append('subject', form.subject.trim());
@@ -102,6 +107,11 @@ export default function TeacherNotesPage() {
 
       const res = await api.post('/notes', data, {
         headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress: (progressEvent) => {
+          if (progressEvent.total) {
+            setUploadProgress(Math.round((progressEvent.loaded * 100) / progressEvent.total));
+          }
+        },
       });
 
       if (res.data?.success) {
@@ -121,6 +131,7 @@ export default function TeacherNotesPage() {
       addToast(err.response?.data?.message || 'Failed to upload study notes', 'error');
     } finally {
       setSubmitting(false);
+      setUploadProgress(0);
     }
   };
 
@@ -319,13 +330,31 @@ export default function TeacherNotesPage() {
               />
             </div>
 
+            {submitting && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] font-mono text-[var(--body-muted)]">
+                  <span>Uploading attachment...</span>
+                  <span>{uploadProgress}%</span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+                  <div
+                    className="h-full transition-all duration-150 rounded-full"
+                    style={{
+                      width: `${Math.max(8, uploadProgress)}%`,
+                      backgroundColor: 'var(--role-primary, #BEF264)',
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={submitting}
               className="flowstate-pill-btn w-full h-11 text-sm font-semibold gap-2 cursor-pointer disabled:opacity-60"
             >
               <FileUp className="w-4 h-4" />
-              <span>{submitting ? 'Uploading Notes...' : 'Publish Notes for Students'}</span>
+              <span>{submitting ? `Uploading (${uploadProgress}%)...` : 'Publish Notes for Students'}</span>
             </button>
           </form>
 
@@ -426,6 +455,14 @@ export default function TeacherNotesPage() {
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewNote(note)}
+                          className="p-2 rounded-xl border border-[var(--glass-border)] text-[var(--heading)] hover:bg-[var(--glass-fill)] transition cursor-pointer"
+                          title="Preview Document"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
                         {note.externalLink && (
                           <a
                             href={note.externalLink}
@@ -466,6 +503,12 @@ export default function TeacherNotesPage() {
           </div>
         </div>
       </div>
+
+      <NotePreviewModal
+        note={previewNote}
+        onClose={() => setPreviewNote(null)}
+        onDownload={handleDownload}
+      />
     </div>
   );
 }

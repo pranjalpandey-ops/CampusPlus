@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
+import { useDrawer } from '../context/DrawerContext';
 import api from '../services/api';
 import Tilt3DCard from '../components/Tilt3DCard';
 import {
@@ -14,11 +15,13 @@ import {
   ShieldCheck,
   MapPin,
   LogIn,
+  Headphones,
 } from 'lucide-react';
 
 const LibraryPage = () => {
   const { user } = useAuth();
   const { addToast } = useNotifications();
+  const { setPodModalOpen } = useDrawer();
 
   const [activeTab, setActiveTab] = useState(() => (user ? 'active' : 'catalog'));
   const [searchQuery, setSearchQuery] = useState('');
@@ -181,10 +184,19 @@ const LibraryPage = () => {
           </button>
           <button
             onClick={() => document.getElementById('past-history-section')?.scrollIntoView({ behavior: 'smooth' })}
-            className="px-5 py-2.5 bg-[#111827] hover:bg-slate-800 text-white text-xs font-bold rounded-full transition flex items-center gap-2 shadow-sm"
+            className="px-5 py-2.5 bg-[#111827] hover:bg-slate-800 text-white text-xs font-bold rounded-full transition flex items-center gap-2 shadow-sm cursor-pointer"
           >
             <Clock className="w-3.5 h-3.5 text-cyan-300" />
             <span>View Borrow History</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setPodModalOpen(true)}
+            className="px-5 py-2.5 text-xs font-bold rounded-full transition flex items-center gap-2 shadow-sm cursor-pointer hover:opacity-90"
+            style={{ backgroundColor: 'var(--role-primary, #059669)', color: 'var(--role-primary-fg, #FFFFFF)' }}
+          >
+            <Headphones className="w-3.5 h-3.5" />
+            <span>Reserve Study Pod</span>
           </button>
         </div>
       </div>

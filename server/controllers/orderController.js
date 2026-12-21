@@ -22,27 +22,62 @@ const generateUniquePickupCode = async () => {
 // @desc   Create new order with live stock check + unique 6-digit verification code
 // @route  POST /api/orders
 const createOrder = async (req, res) => {
+  const decrementedItems = [];
+  const rollbackStock = async () => {
+    for (const dec of decrementedItems) {
+      await MenuItem.findByIdAndUpdate(dec.id, {
+        $inc: { availableQuantity: dec.qty },
+        $set: { isAvailable: true },
+      }).catch(() => {});
+    }
+  };
+
   try {
-    const { items, pickupTime, voucherCode, canteenId, canteenName } = req.body;
+    const { items, pickupTime, voucherCode, canteenId, canteenName, idempotencyKey } = req.body;
 
     if (!items || items.length === 0) {
       return res.status(400).json({ success: false, message: 'Cart items cannot be empty' });
+    }
+
+    const cleanIdempotencyKey = idempotencyKey ? String(idempotencyKey).trim() : '';
+    if (cleanIdempotencyKey) {
+      const existingByKey = await Order.findOne({
+        user: req.user._id,
+        idempotencyKey: cleanIdempotencyKey,
+      });
+      if (existingByKey) {
+        return res.status(409).json({
+          success: false,
+          duplicate: true,
+          message: `Duplicate submission blocked — Order #${existingByKey.orderNumber} was already created.`,
+          order: existingByKey,
+        });
+      }
+    } else {
+      const recentWindow = new Date(Date.now() - 8000);
+      const recentOrder = await Order.findOne({
+        user: req.user._id,
+        status: { $ne: 'CANCELLED' },
+        createdAt: { $gte: recentWindow },
+      }).sort({ createdAt: -1 });
+      if (
+        recentOrder &&
+        recentOrder.items.length === items.length &&
+        recentOrder.items.every((ri, idx) => ri.quantity === Math.max(1, Number(items[idx]?.quantity) || 1))
+      ) {
+        return res.status(409).json({
+          success: false,
+          duplicate: true,
+          message: `Identical order #${recentOrder.orderNumber} was just placed. Please wait a moment before reordering.`,
+          order: recentOrder,
+        });
+      }
     }
 
     let resolvedCanteenId = canteenId || req.user.canteenId;
     let resolvedCanteenName = canteenName || 'Main Canteen';
     let subtotal = 0;
     const formattedItems = [];
-    const decrementedItems = [];
-
-    const rollbackStock = async () => {
-      for (const dec of decrementedItems) {
-        await MenuItem.findByIdAndUpdate(dec.id, {
-          $inc: { availableQuantity: dec.qty },
-          $set: { isAvailable: true },
-        }).catch(() => {});
-      }
-    };
 
     for (const item of items) {
       const qty = Math.max(1, Number(item.quantity) || 1);
@@ -140,6 +175,7 @@ const createOrder = async (req, res) => {
       status: 'PLACED',
       paymentStatus: 'SUCCESS',
       paymentMethod: 'Campus Pay / UPI',
+      ...(cleanIdempotencyKey ? { idempotencyKey: cleanIdempotencyKey } : {}),
     });
 
     await createNotification({
@@ -179,6 +215,14 @@ const createOrder = async (req, res) => {
       order,
     });
   } catch (error) {
+    await rollbackStock().catch(() => {});
+    if (error.code === 11000 && error.keyPattern?.idempotencyKey) {
+      return res.status(409).json({
+        success: false,
+        duplicate: true,
+        message: 'Duplicate order submission blocked.',
+      });
+    }
     return res.status(500).json({ success: false, message: error.message });
   }
 };

@@ -6,15 +6,18 @@ let mongod = null;
 const connectDB = async () => {
   try {
     const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/campusplus';
-    
-    // Attempt standard connection
+    const isProduction = process.env.NODE_ENV === 'production';
+
     try {
       const conn = await mongoose.connect(mongoUri, {
-        serverSelectionTimeoutMS: 2000,
+        serverSelectionTimeoutMS: isProduction ? 10000 : 3000,
       });
       console.log(`✅ MongoDB Connected to: ${conn.connection.host}`);
       return;
     } catch (err) {
+      if (isProduction && process.env.MONGO_URI) {
+        throw err;
+      }
       console.log('⚠️ Local MongoDB not reachable. Booting ultra-fast in-memory database server...');
       mongod = await MongoMemoryServer.create();
       const uri = mongod.getUri();

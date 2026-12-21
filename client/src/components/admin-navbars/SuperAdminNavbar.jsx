@@ -33,14 +33,20 @@ export default function SuperAdminNavbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 h-14 bg-slate-900/95 backdrop-blur-md border-b border-slate-800/80 text-white px-4 sm:px-6 flex items-center justify-between gap-3">
+    <header
+      className="sticky top-0 z-40 h-14 backdrop-blur-md border-b text-white px-4 sm:px-6 flex items-center justify-between gap-3"
+      style={{ backgroundColor: 'var(--role-sidebar, #09090B)', borderColor: 'var(--role-sidebar-border, #27272A)' }}
+    >
       {/* Compact Portal Identifier */}
       <Link to="/super-admin" className="flex items-center gap-2.5 group min-w-0">
-        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center shadow-sm">
-          <ShieldAlert className="w-4 h-4 text-white" />
+        <div
+          className="w-8 h-8 rounded-xl flex items-center justify-center shadow-sm"
+          style={{ backgroundColor: 'var(--role-primary, #A855F7)', color: 'var(--role-primary-fg, #FFFFFF)' }}
+        >
+          <ShieldAlert className="w-4 h-4" />
         </div>
         <span className="text-sm sm:text-base font-bold tracking-tight text-white truncate">
-          Campus<span className="text-red-400">+</span> Admin
+          Campus<span style={{ color: 'var(--role-accent, #22D3EE)' }}>+</span> Admin
         </span>
       </Link>
 
@@ -48,7 +54,8 @@ export default function SuperAdminNavbar() {
       <div className="flex items-center gap-2.5">
         <Link
           to="/super-admin/updates"
-          className="hidden md:inline-flex px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition items-center gap-1.5"
+          className="hidden md:inline-flex px-3 py-1.5 rounded-xl text-xs font-semibold transition items-center gap-1.5 hover:opacity-90"
+          style={{ backgroundColor: 'var(--role-primary, #A855F7)', color: 'var(--role-primary-fg, #FFFFFF)' }}
         >
           <Send className="w-3.5 h-3.5" />
           <span>Broadcast Update</span>
@@ -61,20 +68,24 @@ export default function SuperAdminNavbar() {
         <div className="relative">
           <button
             onClick={() => setProfileOpen(!profileOpen)}
-            className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition text-left cursor-pointer"
+            className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl border transition text-left cursor-pointer hover:opacity-90"
+            style={{ backgroundColor: 'var(--role-sidebar-surface, #18181B)', borderColor: 'var(--role-sidebar-border, #27272A)' }}
           >
-            <div className="w-7 h-7 rounded-lg bg-red-600 flex items-center justify-center font-bold text-white text-xs">
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs"
+              style={{ backgroundColor: 'var(--role-primary, #A855F7)', color: 'var(--role-primary-fg, #FFFFFF)' }}
+            >
               {user?.name?.charAt(0) || 'A'}
             </div>
             <div className="hidden lg:block">
               <p className="text-xs font-bold text-white leading-tight truncate max-w-[100px]">
                 {user?.name?.split(' ')[0] || 'Super Admin'}
               </p>
-              <p className="text-[10px] text-slate-400 font-medium leading-none">
+              <p className="text-[10px] font-medium leading-none" style={{ color: 'var(--role-accent, #22D3EE)' }}>
                 Super Admin
               </p>
             </div>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 ml-0.5" />
+            <ChevronDown className="w-3.5 h-3.5 text-slate-300 ml-0.5" />
           </button>
 
           {profileOpen && (

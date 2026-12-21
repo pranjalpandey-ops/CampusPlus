@@ -29,7 +29,10 @@ export default function ClubAdminNavbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-purple-500/20 text-white shadow-xl">
+    <header
+      className="sticky top-0 z-40 backdrop-blur-md border-b text-white shadow-xl"
+      style={{ backgroundColor: 'var(--role-sidebar, #500724)', borderColor: 'var(--role-sidebar-border, rgba(214,185,140,0.22))' }}
+    >
       {/* Top Brand & Controls */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-4">
@@ -37,14 +40,17 @@ export default function ClubAdminNavbar() {
           {/* Brand & Club Identifier */}
           <div className="flex items-center gap-3">
             <Link to="/club" className="flex items-center gap-2.5 group">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 p-0.5 shadow-md shadow-purple-500/20 group-hover:scale-105 transition-transform flex items-center justify-center">
-                <Award className="w-5 h-5 text-white" />
+              <div
+                className="w-10 h-10 rounded-2xl p-0.5 shadow-md group-hover:scale-105 transition-transform flex items-center justify-center"
+                style={{ backgroundColor: 'var(--role-primary, #9F1239)', color: 'var(--role-primary-fg, #FFFFFF)' }}
+              >
+                <Award className="w-5 h-5" />
               </div>
               <div>
                 <span className="text-base font-extrabold tracking-tight text-white block leading-tight">
-                  Campus<span className="text-purple-400">+</span>
+                  Campus<span style={{ color: 'var(--role-accent, #D6B98C)' }}>+</span>
                 </span>
-                <p className="text-[11px] text-purple-300 font-medium truncate max-w-[200px] sm:max-w-none">
+                <p className="text-[11px] font-medium truncate max-w-[200px] sm:max-w-none" style={{ color: 'var(--role-accent, #D6B98C)' }}>
                   {clubTitle}
                 </p>
               </div>
@@ -60,20 +66,24 @@ export default function ClubAdminNavbar() {
             <div className="relative">
               <button
                 onClick={() => setProfileOpen(!profileOpen)}
-                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-purple-500/30 transition text-left"
+                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-2xl border transition text-left hover:opacity-90 cursor-pointer"
+                style={{ backgroundColor: 'var(--role-sidebar-surface, #6B0E34)', borderColor: 'var(--role-sidebar-border, rgba(214,185,140,0.22))' }}
               >
-                <div className="w-7 h-7 rounded-xl bg-purple-600 flex items-center justify-center font-bold text-white text-xs">
+                <div
+                  className="w-7 h-7 rounded-xl flex items-center justify-center font-bold text-xs"
+                  style={{ backgroundColor: 'var(--role-primary, #9F1239)', color: 'var(--role-primary-fg, #FFFFFF)' }}
+                >
                   {user?.name?.charAt(0) || 'C'}
                 </div>
                 <div className="hidden lg:block">
                   <p className="text-xs font-bold text-white leading-tight truncate max-w-[100px]">
                     {user?.name?.split(' ')[0] || 'Lead'}
                   </p>
-                  <p className="text-[10px] text-purple-400 font-semibold leading-none">
+                  <p className="text-[10px] font-semibold leading-none" style={{ color: 'var(--role-accent, #D6B98C)' }}>
                     Club Admin
                   </p>
                 </div>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 ml-0.5" />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-300 ml-0.5" />
               </button>
 
               {profileOpen && (

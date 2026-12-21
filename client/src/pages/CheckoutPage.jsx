@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -35,6 +35,7 @@ const CheckoutPage = () => {
   const [paymentMethod, setPaymentMethod] = useState('razorpay'); // 'razorpay' | 'meal_credits'
   const [processing, setProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const idempotencyKeyRef = useRef(`ord-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
 
   if (cartItems.length === 0) {
     return (
@@ -55,16 +56,18 @@ const CheckoutPage = () => {
   }
 
   const handleRazorpayPayment = async () => {
+    if (processing) return;
     setProcessing(true);
     setErrorMsg('');
 
     try {
-      // Step 1: Create backend order with PENDING status
+      // Step 1: Create backend order with PENDING status + idempotencyKey
       const orderRes = await api.post('/orders', {
         items: cartItems,
         pickupTime,
         voucherCode: '',
         canteenName: 'Main Canteen',
+        idempotencyKey: idempotencyKeyRef.current,
       });
 
       if (!orderRes.data.success) {

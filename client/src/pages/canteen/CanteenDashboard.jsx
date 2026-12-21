@@ -49,6 +49,7 @@ const CanteenDashboard = () => {
   const [activeOrders, setActiveOrders] = useState([]);
   const [allOrders, setAllOrders] = useState([]);
   const [menuList, setMenuList] = useState([]);
+  const [salesPeriod, setSalesPeriod] = useState('DAILY'); // DAILY | WEEKLY | MONTHLY
   const [loading, setLoading] = useState(true);
 
   const fetchCanteenData = useCallback(async () => {
@@ -101,31 +102,51 @@ const CanteenDashboard = () => {
   }, [canteenId]);
 
   const totalSalesData = useMemo(() => {
+    const validOrders = allOrders.filter((o) => (o.orderStatus || o.status) !== 'CANCELLED');
     const byKey = {};
-    // Seed last 7 calendar days with 0 so every day of the week is visible
-    for (let i = 6; i >= 0; i--) {
-      const dt = new Date();
-      dt.setDate(dt.getDate() - i);
-      const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-      const label = dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
-      byKey[iso] = { iso, date: label, sales: 0, orders: 0 };
-    }
 
-    allOrders
-      .filter((o) => (o.orderStatus || o.status) !== 'CANCELLED')
-      .forEach((o) => {
+    if (salesPeriod === 'DAILY') {
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() - i);
+        const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        const label = dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+        byKey[iso] = { iso, date: label, sales: 0, orders: 0 };
+      }
+      validOrders.forEach((o) => {
         const dt = o.createdAt ? new Date(o.createdAt) : new Date();
         const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
         const label = dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
-        if (!byKey[iso]) {
-          byKey[iso] = { iso, date: label, sales: 0, orders: 0 };
-        }
+        if (!byKey[iso]) byKey[iso] = { iso, date: label, sales: 0, orders: 0 };
         byKey[iso].sales += Number(o.totalAmount) || 0;
         byKey[iso].orders += 1;
       });
+    } else if (salesPeriod === 'WEEKLY') {
+      validOrders.forEach((o) => {
+        const dt = o.createdAt ? new Date(o.createdAt) : new Date();
+        const day = dt.getDay();
+        const diffToMon = (day === 0 ? -6 : 1) - day;
+        const weekStart = new Date(dt);
+        weekStart.setDate(dt.getDate() + diffToMon);
+        const iso = `${weekStart.getFullYear()}-${String(weekStart.getMonth() + 1).padStart(2, '0')}-${String(weekStart.getDate()).padStart(2, '0')}`;
+        const label = `Wk ${weekStart.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}`;
+        if (!byKey[iso]) byKey[iso] = { iso, date: label, sales: 0, orders: 0 };
+        byKey[iso].sales += Number(o.totalAmount) || 0;
+        byKey[iso].orders += 1;
+      });
+    } else {
+      validOrders.forEach((o) => {
+        const dt = o.createdAt ? new Date(o.createdAt) : new Date();
+        const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+        const label = dt.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+        if (!byKey[iso]) byKey[iso] = { iso, date: label, sales: 0, orders: 0 };
+        byKey[iso].sales += Number(o.totalAmount) || 0;
+        byKey[iso].orders += 1;
+      });
+    }
 
     return Object.values(byKey).sort((a, b) => a.iso.localeCompare(b.iso));
-  }, [allOrders]);
+  }, [allOrders, salesPeriod]);
 
   const itemsSoldData = useMemo(() => {
     const byItem = {};
@@ -234,14 +255,37 @@ const CanteenDashboard = () => {
       {/* Canteen Analytics Section: ONLY Total Sales & Items Sold */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <TrendingUp className="w-5 h-5 text-emerald-400" />
-              <h3 className="text-base font-bold text-white">Daily Total Sales (₹)</h3>
+              <h3 className="text-base font-bold text-white">Total Sales (₹)</h3>
             </div>
-            <span className="text-xs font-mono font-bold text-emerald-400">
-              ₹{totalSalesData.reduce((sum, d) => sum + d.sales, 0)}
-            </span>
+            <div className="flex items-center gap-2">
+              <div className="inline-flex rounded-xl bg-slate-950/70 border border-slate-800 p-0.5 text-[11px] font-bold">
+                {['DAILY', 'WEEKLY', 'MONTHLY'].map((period) => (
+                  <button
+                    key={period}
+                    type="button"
+                    onClick={() => setSalesPeriod(period)}
+                    className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                      salesPeriod === period
+                        ? 'text-white'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                    style={
+                      salesPeriod === period
+                        ? { backgroundColor: 'var(--role-primary, #C2410C)' }
+                        : undefined
+                    }
+                  >
+                    {period.charAt(0) + period.slice(1).toLowerCase()}
+                  </button>
+                ))}
+              </div>
+              <span className="text-xs font-mono font-bold text-emerald-400">
+                ₹{totalSalesData.reduce((sum, d) => sum + d.sales, 0)}
+              </span>
+            </div>
           </div>
           <div className="h-64 w-full notranslate">
             {totalSalesData.length === 0 ? (

@@ -195,8 +195,8 @@ export default function MemberSidebarLayout({ children }) {
     const isSlim = collapsed && !isMobile;
 
     return (
-      <div className="flex flex-col h-full justify-between">
-        <div className="p-4 space-y-6 overflow-y-auto">
+      <div className="flex flex-col h-full min-h-0">
+        <div className="flex-1 min-h-0 p-4 space-y-5 overflow-y-auto">
           {/* Brand Row */}
           <div className="flex items-center justify-between gap-2 px-1">
             {!isSlim && (
@@ -210,7 +210,10 @@ export default function MemberSidebarLayout({ children }) {
                   <span className="text-base font-bold tracking-tight text-white block truncate">
                     Campus+
                   </span>
-                  <span className="text-xs font-mono uppercase tracking-wider text-cyan-400 block truncate">
+                  <span
+                    className="text-xs font-mono uppercase tracking-wider block truncate"
+                    style={{ color: 'var(--role-accent)' }}
+                  >
                     {isTeacher ? 'Faculty Portal' : 'Student Portal'}
                   </span>
                 </div>
@@ -260,18 +263,31 @@ export default function MemberSidebarLayout({ children }) {
                       to={item.path}
                       onClick={() => setMobileOpen(false)}
                       title={isSlim ? item.label : undefined}
+                      style={
+                        active
+                          ? {
+                              backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                              borderColor: 'var(--role-accent)',
+                              color: '#FFFFFF',
+                            }
+                          : undefined
+                      }
                       className={`group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all border ${
                         active
-                          ? style.activeRow
-                          : 'text-slate-300 hover:text-white hover:bg-white/[0.06] border-transparent'
+                          ? 'shadow-sm'
+                          : 'text-white/75 hover:text-white hover:bg-white/[0.08] border-transparent'
                       } ${isSlim ? 'justify-center px-0' : ''}`}
                     >
                       {active && !isSlim && (
-                        <span className={`absolute left-0 top-2 bottom-2 w-1 rounded-r ${style.bar}`} />
+                        <span
+                          className="absolute left-0 top-2 bottom-2 w-1 rounded-r"
+                          style={{ backgroundColor: 'var(--role-accent)' }}
+                        />
                       )}
                       <Icon
+                        style={active ? { color: 'var(--role-accent)' } : undefined}
                         className={`w-[18px] h-[18px] shrink-0 transition-colors ${
-                          active ? style.iconActive : 'text-slate-400 group-hover:text-slate-200'
+                          active ? '' : 'text-white/60 group-hover:text-white'
                         }`}
                       />
                       {!isSlim && <span className="truncate">{item.label}</span>}
@@ -284,15 +300,33 @@ export default function MemberSidebarLayout({ children }) {
         </div>
 
         {/* Bottom User Profile + Actions */}
-        <div className="p-4 border-t border-slate-800/80 space-y-3 bg-[#060B18]">
+        <div
+          className="shrink-0 p-4 border-t space-y-3"
+          style={{
+            backgroundColor: 'var(--role-sidebar-surface)',
+            borderColor: 'var(--role-sidebar-border)',
+          }}
+        >
           {!isSlim && (
-            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#0E1830] border border-slate-800">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500/25 to-cyan-500/25 border border-cyan-400/35 text-cyan-300 flex items-center justify-center font-bold text-sm shrink-0">
+            <div
+              className="flex items-center gap-3 p-2.5 rounded-xl border bg-black/20"
+              style={{ borderColor: 'var(--role-sidebar-border)' }}
+            >
+              <div
+                className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shrink-0"
+                style={{
+                  backgroundColor: 'var(--role-primary)',
+                  color: 'var(--role-primary-fg)',
+                }}
+              >
                 {user?.name?.charAt(0) || (isTeacher ? 'T' : 'S')}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-white truncate">{user?.name || 'Member'}</p>
-                <p className="text-xs font-mono text-cyan-400 uppercase tracking-wider truncate">
+                <p
+                  className="text-xs font-mono uppercase tracking-wider truncate"
+                  style={{ color: 'var(--role-accent)' }}
+                >
                   {user?.enrollmentNo || user?.role || 'student'}
                 </p>
               </div>
@@ -303,7 +337,7 @@ export default function MemberSidebarLayout({ children }) {
             <Link
               to="/login"
               onClick={() => setMobileOpen(false)}
-              className="flex-1 w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-800 text-xs sm:text-sm font-medium transition"
+              className="flex-1 w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/10 text-xs sm:text-sm font-medium transition"
               title="Switch Role"
             >
               <Repeat className="w-4 h-4 shrink-0" />
@@ -316,7 +350,7 @@ export default function MemberSidebarLayout({ children }) {
                 logout();
                 navigate('/login');
               }}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-rose-500/12 hover:bg-rose-500/25 text-rose-400 border border-rose-500/25 text-xs sm:text-sm font-medium transition cursor-pointer ${
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 text-xs sm:text-sm font-medium transition cursor-pointer ${
                 isSlim ? 'w-full' : ''
               }`}
               title="Sign Out"
@@ -333,7 +367,11 @@ export default function MemberSidebarLayout({ children }) {
     <div className="min-h-screen flex bg-transparent text-[var(--text-primary)]">
       {/* Desktop Sticky Left Sidebar */}
       <aside
-        className={`member-sidebar-dark hidden lg:block sticky top-0 h-screen shrink-0 bg-[#070C1B]/95 backdrop-blur-xl border-r border-slate-800/80 transition-all duration-200 select-none z-20 ${
+        style={{
+          backgroundColor: 'var(--role-sidebar)',
+          borderColor: 'var(--role-sidebar-border)',
+        }}
+        className={`member-sidebar-dark hidden lg:block sticky top-0 h-screen shrink-0 backdrop-blur-xl border-r transition-all duration-200 select-none z-20 ${
           collapsed ? 'w-20' : 'w-72'
         }`}
       >
@@ -343,11 +381,15 @@ export default function MemberSidebarLayout({ children }) {
       {/* Mobile Drawer Sidebar */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden bg-slate-950/70 backdrop-blur-xs flex"
+          className="fixed inset-0 z-50 lg:hidden bg-black/60 backdrop-blur-xs flex"
           onClick={() => setMobileOpen(false)}
         >
           <aside
-            className="member-sidebar-dark w-72 h-full bg-[#070C1B] border-r border-slate-800 shadow-2xl"
+            style={{
+              backgroundColor: 'var(--role-sidebar)',
+              borderColor: 'var(--role-sidebar-border)',
+            }}
+            className="member-sidebar-dark w-72 h-full border-r shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {renderSidebarBody(true)}
@@ -489,7 +531,13 @@ export default function MemberSidebarLayout({ children }) {
                 onClick={() => setProfileOpen((prev) => !prev)}
                 className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] transition cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 text-white text-xs font-bold flex items-center justify-center">
+                <div
+                  className="w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center"
+                  style={{
+                    backgroundColor: 'var(--role-primary)',
+                    color: 'var(--role-primary-fg)',
+                  }}
+                >
                   {user?.name?.charAt(0) || (isTeacher ? 'T' : 'S')}
                 </div>
                 <span className="hidden md:block text-sm font-medium text-[var(--heading)] max-w-[110px] truncate">

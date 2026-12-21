@@ -9,6 +9,7 @@ export default function SuperAdminClubsPage() {
   const [proposals, setProposals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState('');
+  const [reviewModal, setReviewModal] = useState(null); // { proposalId, title, status, note }
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -43,18 +44,29 @@ export default function SuperAdminClubsPage() {
     };
   }, [socket, fetchData]);
 
-  const handleReviewProposal = async (proposalId, status) => {
-    const note = window.prompt(
-      status === 'APPROVED'
-        ? 'Approval note (optional):'
-        : 'Reason / requested changes note for the club leader:',
-      status === 'APPROVED' ? 'Approved and scheduled on official campus calendar.' : ''
-    );
-    if (note === null) return;
+  const openReviewModal = (proposal, status) => {
+    setReviewModal({
+      proposalId: proposal._id,
+      title: proposal.title,
+      status,
+      note:
+        status === 'APPROVED'
+          ? 'Approved and scheduled on official campus calendar.'
+          : '',
+    });
+  };
+
+  const handleConfirmReview = async (e) => {
+    e.preventDefault();
+    if (!reviewModal) return;
     try {
-      const res = await api.put(`/admin/proposals/${proposalId}`, { status, reviewNotes: note });
+      const res = await api.put(`/admin/proposals/${reviewModal.proposalId}`, {
+        status: reviewModal.status,
+        reviewNotes: reviewModal.note,
+      });
       if (res.data.success) {
-        showToast(res.data.message || `Proposal ${status}`);
+        showToast(res.data.message || `Proposal ${reviewModal.status}`);
+        setReviewModal(null);
         fetchData();
       }
     } catch (err) {
@@ -135,19 +147,19 @@ export default function SuperAdminClubsPage() {
                 {p.status !== 'APPROVED' && (
                   <div className="flex items-center gap-2 shrink-0">
                     <button
-                      onClick={() => handleReviewProposal(p._id, 'APPROVED')}
+                      onClick={() => openReviewModal(p, 'APPROVED')}
                       className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <CheckCircle className="w-3.5 h-3.5" /> Approve & Publish
                     </button>
                     <button
-                      onClick={() => handleReviewProposal(p._id, 'CHANGES_REQUESTED')}
+                      onClick={() => openReviewModal(p, 'CHANGES_REQUESTED')}
                       className="px-3 py-2 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <AlertCircle className="w-3.5 h-3.5" /> Changes
                     </button>
                     <button
-                      onClick={() => handleReviewProposal(p._id, 'REJECTED')}
+                      onClick={() => openReviewModal(p, 'REJECTED')}
                       className="px-3 py-2 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <XCircle className="w-3.5 h-3.5" /> Reject
@@ -197,6 +209,54 @@ export default function SuperAdminClubsPage() {
           </table>
         </div>
       </div>
+
+      {reviewModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleConfirmReview}
+            className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-2xl"
+          >
+            <h3 className="text-lg font-bold text-white">
+              {reviewModal.status === 'APPROVED'
+                ? 'Approve & Publish Proposal'
+                : reviewModal.status === 'CHANGES_REQUESTED'
+                ? 'Request Changes'
+                : 'Reject Event Proposal'}
+            </h3>
+            <p className="text-xs text-slate-400">
+              Proposal: <strong className="text-white">{reviewModal.title}</strong>
+            </p>
+            <div>
+              <label className="block text-xs font-bold text-slate-400 uppercase mb-1.5">
+                Review Note for Club Coordinator
+              </label>
+              <textarea
+                rows={3}
+                value={reviewModal.note}
+                onChange={(e) => setReviewModal({ ...reviewModal, note: e.target.value })}
+                placeholder="Optional feedback, scheduling notes, or revision guidance..."
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white"
+              />
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setReviewModal(null)}
+                className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
+                style={{ backgroundColor: 'var(--role-primary, #A855F7)' }}
+              >
+                Confirm {reviewModal.status.replace('_', ' ')}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
