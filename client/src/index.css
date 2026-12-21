@@ -1,0 +1,685 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =========================================================
+   FLOWSTATE DESIGN TOKENS — DARK (#04050c) & LIGHT (#f5f6fc)
+   ========================================================= */
+:root,
+.light {
+  --hero-base:            #f8fafc;
+  --heading:              #0f172a;
+  --body-muted:           #475569;
+  --on-media:             #0f172a;
+  --action-inverse:       #0f172a;
+  --action-inverse-fg:    #ffffff;
+  --glass-fill:           rgba(255, 255, 255, 0.86);
+  --glass-fill-hover:     rgba(241, 245, 249, 0.96);
+  --glass-border:         rgba(15, 23, 42, 0.10);
+  --scrim:                rgba(248, 250, 252, 0.56);
+  --scrim-strong:         rgba(248, 250, 252, 0.82);
+  --scrim-soft:           rgba(248, 250, 252, 0.18);
+  --duration-fast:        160ms;
+  --ease-entrance:        cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-cubic:       cubic-bezier(0.33, 1, 0.68, 1);
+
+  --bg-canvas:            #f8fafc;
+  --bg-surface:           #ffffff;
+  --bg-elevated:          #f1f5f9;
+  --bg-subtle:            #e2e8f0;
+  --bg-glass:             var(--glass-fill);
+  --border-hairline:      rgba(15, 23, 42, 0.10);
+  --border-strong:        rgba(59, 130, 246, 0.35);
+
+  --text-primary:         #0f172a;
+  --text-secondary:       #334155;
+  --text-muted:           #475569;
+
+  --accent-primary:       #2563eb;
+  --accent-primary-hover: #1d4ed8;
+  --accent-primary-fg:    #ffffff;
+  --accent-highlight:     #0284c7;
+  --accent-secondary:     #7c3aed;
+  --accent-warm:          #ea580c;
+  --accent-success:       #059669;
+  --accent-soft:          rgba(37, 99, 235, 0.10);
+  --accent-glow:          rgba(59, 130, 246, 0.18);
+  --stream-beam:          rgba(37, 99, 235, 0.14);
+  --dot-grid:             rgba(15, 23, 42, 0.10);
+}
+
+.dark {
+  --hero-base:            #050914;
+  --heading:              #f8fafc;
+  --body-muted:           #94a3b8;
+  --on-media:             #ffffff;
+  --action-inverse:       #ffffff;
+  --action-inverse-fg:    #090f20;
+  --glass-fill:           rgba(15, 23, 42, 0.78);
+  --glass-fill-hover:     rgba(26, 37, 68, 0.88);
+  --glass-border:         rgba(148, 163, 184, 0.18);
+  --scrim:                rgba(5, 9, 20, 0.50);
+  --scrim-strong:         rgba(5, 9, 20, 0.78);
+  --scrim-soft:           rgba(5, 9, 20, 0.16);
+  --duration-fast:        160ms;
+  --ease-entrance:        cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-cubic:       cubic-bezier(0.33, 1, 0.68, 1);
+
+  --bg-canvas:            #050914;
+  --bg-surface:           rgba(13, 21, 40, 0.88);
+  --bg-elevated:          rgba(19, 31, 58, 0.76);
+  --bg-subtle:            rgba(59, 130, 246, 0.14);
+  --bg-glass:             var(--glass-fill);
+  --border-hairline:      rgba(148, 163, 184, 0.16);
+  --border-strong:        rgba(56, 189, 248, 0.42);
+
+  --text-primary:         #f8fafc;
+  --text-secondary:       #cbd5e1;
+  --text-muted:           #94a3b8;
+
+  /* Campus+ Dark Navy SaaS Palette: Blue, Cyan, Violet, Dining Orange, Success Emerald */
+  --accent-primary:       #3b82f6;
+  --accent-primary-hover: #60a5fa;
+  --accent-primary-fg:    #ffffff;
+  --accent-highlight:     #22d3ee;
+  --accent-secondary:     #8b5cf6;
+  --accent-warm:          #f97316;
+  --accent-success:       #10b981;
+  --accent-electric:      #3b82f6;
+  --accent-soft:          rgba(59, 130, 246, 0.16);
+  --accent-glow:          rgba(34, 211, 238, 0.22);
+  --stream-beam:          rgba(56, 189, 248, 0.18);
+  --dot-grid:             rgba(148, 163, 184, 0.16);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  @media (min-width: 1280px) {
+    html {
+      font-size: 17px;
+    }
+  }
+
+  body {
+    top: 0px !important;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.58;
+    letter-spacing: -0.008em;
+    overflow-x: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Hide Google Translate top banner bar & tooltip popup cleanly */
+  .goog-te-banner-frame,
+  iframe.goog-te-banner-frame,
+  .skiptranslate > iframe,
+  #goog-gt-tt,
+  .goog-te-balloon-frame {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  font {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+  }
+}
+
+/* Custom modern scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Flowstate radial scrim & glass utilities */
+.flowstate-scrim {
+  background: radial-gradient(
+    115% 95% at 50% 46%,
+    var(--scrim-strong) 0%,
+    var(--scrim-strong) 24%,
+    var(--scrim) 52%,
+    var(--scrim-soft) 100%
+  );
+}
+
+.flowstate-ambient-bg {
+  background-color: transparent;
+  background-image:
+    radial-gradient(960px 500px at 12% 6%, rgba(59, 130, 246, 0.11), transparent 68%),
+    radial-gradient(900px 480px at 88% 20%, rgba(139, 92, 246, 0.12), transparent 70%),
+    radial-gradient(760px 420px at 50% 88%, rgba(249, 115, 22, 0.06), transparent 72%);
+}
+
+.glass-panel {
+  background: var(--glass-fill);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+}
+
+.campus-card,
+.flowstate-card {
+  background: var(--bg-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 20px;
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.10);
+  transition: border-color 0.22s ease, box-shadow 0.25s cubic-bezier(0.2, 0, 0, 1), transform 0.22s ease;
+}
+
+.dark .campus-card,
+.dark .flowstate-card {
+  box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.42);
+}
+
+.campus-card:hover,
+.flowstate-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 16px 36px -14px rgba(15, 23, 42, 0.16), 0 0 24px -10px var(--accent-glow);
+}
+
+.dark .campus-card:hover,
+.dark .flowstate-card:hover {
+  box-shadow: 0 20px 44px -16px rgba(2, 6, 23, 0.55), 0 0 28px -12px var(--accent-glow);
+}
+
+.flowstate-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.5);
+  transition: transform var(--duration-fast) var(--ease-entrance), filter var(--duration-fast) var(--ease-entrance), box-shadow var(--duration-fast) var(--ease-entrance);
+}
+
+.flowstate-pill-btn:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 12px 26px -6px rgba(6, 182, 212, 0.48);
+}
+
+.flowstate-glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background-color: var(--glass-fill);
+  color: var(--heading);
+  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-weight: 600;
+  transition: border-color var(--duration-fast) var(--ease-entrance), background-color var(--duration-fast) var(--ease-entrance);
+}
+
+.flowstate-glass-btn:hover {
+  border-color: var(--border-strong);
+  background-color: var(--glass-fill-hover);
+}
+
+/* =========================================================
+   CROSS-THEME SAFETY MAPPING FOR ALL CONSUMER PAGES IN DARK MODE
+   ========================================================= */
+.dark .consumer-shell .bg-\[\#F8FAFC\],
+.dark .consumer-shell .bg-white,
+.dark .overlay-themed .bg-white {
+  background-color: #0d1528;
+  color: var(--text-primary);
+}
+
+.dark .consumer-shell .bg-slate-50,
+.dark .consumer-shell .bg-slate-50\/70,
+.dark .consumer-shell .bg-slate-50\/80,
+.dark .consumer-shell .bg-slate-50\/90,
+.dark .consumer-shell .bg-slate-100,
+.dark .consumer-shell .bg-slate-100\/80,
+.dark .overlay-themed .bg-slate-50,
+.dark .overlay-themed .bg-slate-50\/70,
+.dark .overlay-themed .bg-slate-50\/80,
+.dark .overlay-themed .bg-slate-50\/90,
+.dark .overlay-themed .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.dark .consumer-shell .bg-indigo-50,
+.dark .consumer-shell .bg-indigo-50\/70,
+.dark .consumer-shell .bg-indigo-50\/50,
+.dark .consumer-shell .bg-brand-50,
+.dark .consumer-shell .bg-brand-50\/60,
+.dark .overlay-themed .bg-brand-50 {
+  background-color: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.24);
+}
+
+.dark .consumer-shell .bg-rose-50,
+.dark .consumer-shell .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.14);
+  color: #fda4af;
+}
+
+.dark .consumer-shell .bg-emerald-50,
+.dark .consumer-shell .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+}
+
+.dark .consumer-shell .bg-amber-50,
+.dark .consumer-shell .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+}
+
+.dark .consumer-shell .text-slate-900,
+.dark .consumer-shell .text-slate-800,
+.dark .overlay-themed .text-slate-900,
+.dark .overlay-themed .text-slate-800 {
+  color: var(--text-primary);
+}
+
+.dark .consumer-shell .text-slate-700,
+.dark .consumer-shell .text-slate-600,
+.dark .overlay-themed .text-slate-700,
+.dark .overlay-themed .text-slate-600 {
+  color: var(--text-secondary);
+}
+
+.dark .consumer-shell .text-slate-500,
+.dark .consumer-shell .text-slate-400,
+.dark .overlay-themed .text-slate-500,
+.dark .overlay-themed .text-slate-400 {
+  color: var(--text-muted);
+}
+
+.dark .consumer-shell .text-brand-600,
+.dark .consumer-shell .text-brand-700,
+.dark .consumer-shell .text-brand-900,
+.dark .consumer-shell .text-indigo-600,
+.dark .consumer-shell .text-indigo-700,
+.dark .overlay-themed .text-brand-600,
+.dark .overlay-themed .text-brand-700 {
+  color: #38bdf8;
+}
+
+.dark .consumer-shell .border-slate-200,
+.dark .consumer-shell .border-slate-200\/80,
+.dark .consumer-shell .border-slate-100,
+.dark .overlay-themed .border-slate-200,
+.dark .overlay-themed .border-slate-100 {
+  border-color: var(--border-hairline);
+}
+
+.dark .consumer-shell input:not([type="checkbox"]):not([type="radio"]),
+.dark .consumer-shell select,
+.dark .consumer-shell textarea,
+.dark .overlay-themed input:not([type="checkbox"]):not([type="radio"]),
+.dark .overlay-themed select,
+.dark .overlay-themed textarea {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  border-color: var(--border-hairline);
+}
+
+.dark .consumer-shell .bg-\[\#111827\] {
+  background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+  color: #ffffff;
+}
+
+.dark .consumer-shell .bg-\[\#111827\]:hover {
+  filter: brightness(1.08);
+}
+
+/* =========================================================
+   CROSS-THEME SAFETY MAPPING IN LIGHT MODE
+   ========================================================= */
+.light .consumer-shell main .text-cyan-300 { color: #0e7490; }
+.light .consumer-shell main .text-blue-300 { color: #1d4ed8; }
+.light .consumer-shell main .text-violet-300 { color: #6d28d9; }
+.light .consumer-shell main .text-emerald-300 { color: #047857; }
+.light .consumer-shell main .text-orange-300 { color: #c2410c; }
+.light .consumer-shell main .text-amber-300 { color: #b45309; }
+.light .consumer-shell main .text-rose-300 { color: #be123c; }
+.light .consumer-shell main .text-white:not(button):not(button *):not(a[class*="bg-"]):not(a[class*="bg-"] *):not(.bg-gradient-to-br):not(.bg-gradient-to-br *) {
+  color: var(--text-primary);
+}
+.light .consumer-shell main .bg-emerald-600,
+.light .consumer-shell main .bg-blue-600,
+.light .consumer-shell main .bg-cyan-600,
+.light .consumer-shell main .bg-violet-600,
+.light .consumer-shell main .bg-orange-600,
+.light .consumer-shell main .bg-rose-600,
+.light .consumer-shell main .bg-slate-900,
+.light .consumer-shell main .bg-\[\#111827\] {
+  color: #ffffff !important;
+}
+
+.light .admin-shell {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.light .admin-shell main .bg-slate-950,
+.light .admin-shell main .bg-slate-950\/60,
+.light .admin-shell main .bg-slate-950\/70,
+.light .admin-shell main .bg-slate-950\/80,
+.light .admin-shell main .bg-slate-950\/90 {
+  background-color: #f1f5f9;
+}
+
+.light .admin-shell main .bg-slate-900,
+.light .admin-shell main .bg-slate-900\/95,
+.light .admin-shell main .bg-slate-900\/90,
+.light .admin-shell main .bg-slate-900\/80,
+.light .admin-shell main .bg-slate-900\/70,
+.light .admin-shell main .bg-slate-900\/60,
+.light .admin-shell main .bg-slate-900\/50,
+.light .admin-shell main .bg-slate-900\/40,
+.light .admin-shell main .bg-\[\#0D1528\]\/90,
+.light .admin-shell main .bg-\[\#0D1528\]\/80,
+.light .admin-shell main .bg-\[\#0D1528\] {
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+}
+
+.light .admin-shell main .bg-slate-800 {
+  background-color: var(--bg-elevated);
+}
+
+.light .admin-shell main .text-white {
+  color: var(--text-primary);
+}
+
+.light .admin-shell main .text-slate-200,
+.light .admin-shell main .text-slate-300 {
+  color: var(--text-secondary);
+}
+
+.light .admin-shell main .text-slate-400,
+.light .admin-shell main .text-slate-500 {
+  color: var(--text-muted);
+}
+
+.light .admin-shell main .text-cyan-300,
+.light .admin-shell main .text-cyan-400 { color: #0e7490; }
+.light .admin-shell main .text-sky-300,
+.light .admin-shell main .text-sky-400 { color: #0369a1; }
+.light .admin-shell main .text-blue-300,
+.light .admin-shell main .text-blue-400 { color: #1d4ed8; }
+.light .admin-shell main .text-emerald-300,
+.light .admin-shell main .text-emerald-400 { color: #047857; }
+.light .admin-shell main .text-orange-300,
+.light .admin-shell main .text-orange-400 { color: #c2410c; }
+.light .admin-shell main .text-amber-300,
+.light .admin-shell main .text-amber-400 { color: #b45309; }
+.light .admin-shell main .text-purple-300,
+.light .admin-shell main .text-violet-300 { color: #6d28d9; }
+.light .admin-shell main .text-rose-300,
+.light .admin-shell main .text-rose-400 { color: #be123c; }
+
+.light .admin-shell main .border-slate-800,
+.light .admin-shell main .border-slate-800\/80,
+.light .admin-shell main .border-slate-700,
+.light .admin-shell main .border-slate-700\/80 {
+  border-color: var(--border-hairline);
+}
+
+.light .admin-shell main div.bg-gradient-to-r,
+.light .admin-shell main section.bg-gradient-to-r {
+  background-image: linear-gradient(135deg, #FFFFFF 0%, #EEF0F8 60%, rgba(79, 70, 229, 0.12) 100%) !important;
+  border-color: var(--border-hairline) !important;
+  box-shadow: 0 12px 32px -12px rgba(4, 5, 12, 0.08) !important;
+}
+
+.light .admin-shell main div.bg-gradient-to-r h1,
+.light .admin-shell main div.bg-gradient-to-r h2,
+.light .admin-shell main div.bg-gradient-to-r h3 {
+  color: var(--text-primary);
+}
+
+/* Preserve vibrant CTA button colors in Light Mode inside admin-shell */
+.light .admin-shell a.bg-gradient-to-r,
+.light .admin-shell button.bg-gradient-to-r {
+  color: #FFFFFF !important;
+}
+.light .admin-shell a.from-orange-500,
+.light .admin-shell button.from-orange-500 {
+  color: #090F20 !important;
+}
+
+/* Keep Dark Navy Admin Sidebar & Header always high-contrast in Light Mode */
+.light .admin-shell .admin-sidebar-dark {
+  background-color: #070C1B !important;
+  color: #F1F5F9 !important;
+  border-color: #1E293B !important;
+}
+.light .admin-shell .admin-sidebar-dark .text-white {
+  color: #FFFFFF !important;
+}
+.light .admin-shell .admin-sidebar-dark .text-slate-300 {
+  color: #CBD5E1 !important;
+}
+.light .admin-shell .admin-sidebar-dark .text-slate-400 {
+  color: #94A3B8 !important;
+}
+.light .admin-shell .admin-sidebar-dark .bg-slate-900\/80,
+.light .admin-shell .admin-sidebar-dark .bg-slate-900\/60,
+.light .admin-shell .admin-sidebar-dark .bg-slate-900 {
+  background-color: #0F172A !important;
+  border-color: #1E293B !important;
+}
+.light .admin-shell .admin-sidebar-dark .bg-slate-950\/95 {
+  background-color: #050914 !important;
+  border-color: #1E293B !important;
+}
+
+.light .admin-shell header.sticky {
+  background-color: #0B1324 !important;
+  color: #F8FAFC !important;
+  border-color: #1E293B !important;
+}
+.light .admin-shell header.sticky .text-white {
+  color: #FFFFFF !important;
+}
+.light .admin-shell header.sticky .text-slate-300,
+.light .admin-shell header.sticky .text-slate-400 {
+  color: #CBD5E1 !important;
+}
+.light .admin-shell header.sticky .bg-slate-800 {
+  background-color: #1E293B !important;
+  border-color: #334155 !important;
+}
+
+.light .admin-shell input:not([type="checkbox"]):not([type="radio"]),
+.light .admin-shell select,
+.light .admin-shell textarea {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-hairline);
+}
+
+/* =========================================================
+   ENTERPRISE LIBRARIAN SAAS WORKSPACE (LIGHT + DARK)
+   Keep Deep Navy Sidebar intact in Light mode while
+   rendering crisp white/cool-grey workspace surfaces.
+   ========================================================= */
+.librarian-saas-shell {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.light .librarian-saas-shell {
+  background-color: #F8FAFC;
+  color: #0F172A;
+}
+
+.light .librarian-saas-shell .librarian-workspace {
+  background-color: transparent;
+  color: #0F172A;
+}
+
+.light .librarian-saas-shell .librarian-workspace .bg-slate-900\/50,
+.light .librarian-saas-shell .librarian-workspace .bg-slate-900\/60,
+.light .librarian-saas-shell .librarian-workspace .bg-slate-900\/70,
+.light .librarian-saas-shell .librarian-workspace .bg-slate-900\/40,
+.light .librarian-saas-shell .librarian-workspace .bg-slate-900 {
+  background-color: #FFFFFF;
+  border-color: #E2E8F0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.light .librarian-saas-shell .librarian-workspace .bg-slate-950\/70,
+.light .librarian-saas-shell .librarian-workspace .bg-slate-950\/80,
+.light .librarian-saas-shell .librarian-workspace .bg-slate-950 {
+  background-color: #F1F5F9;
+  color: #334155;
+}
+
+.light .librarian-saas-shell .librarian-workspace .bg-slate-800 {
+  background-color: #F1F5F9;
+  color: #0F172A;
+}
+
+.light .librarian-saas-shell .librarian-workspace thead.bg-slate-950 {
+  background-color: #F8FAFC;
+  color: #475569;
+  border-color: #E2E8F0;
+}
+
+.light .librarian-saas-shell .librarian-workspace .divide-slate-800\/60 > :not(:last-child) {
+  border-color: #E2E8F0;
+}
+
+/* Preserve Deep Navy Sidebar styling inside Light mode */
+.light .librarian-saas-shell .librarian-sidebar {
+  background-color: #0B1324 !important;
+  color: #E2E8F0 !important;
+  border-color: #1E293B !important;
+}
+
+.light .librarian-saas-shell .librarian-sidebar .text-white {
+  color: #FFFFFF !important;
+}
+
+.light .librarian-saas-shell .librarian-sidebar .text-slate-300,
+.light .librarian-saas-shell .librarian-sidebar .text-slate-400 {
+  color: #94A3B8 !important;
+}
+
+.light .librarian-saas-shell .librarian-sidebar .bg-slate-900,
+.light .librarian-saas-shell .librarian-sidebar .bg-slate-900\/80,
+.light .librarian-saas-shell .librarian-sidebar .bg-slate-900\/90 {
+  background-color: #131E36 !important;
+  border-color: #1E293B !important;
+}
+
+/* Crisp Light-Mode SaaS contrast for Librarian subpages */
+.light .librarian-saas-shell .librarian-workspace .text-blue-300,
+.light .librarian-saas-shell .librarian-workspace .text-blue-400 {
+  color: #0369A1;
+}
+.light .librarian-saas-shell .librarian-workspace .text-cyan-300,
+.light .librarian-saas-shell .librarian-workspace .text-cyan-400 {
+  color: #0E7490;
+}
+.light .librarian-saas-shell .librarian-workspace .text-emerald-300,
+.light .librarian-saas-shell .librarian-workspace .text-emerald-400 {
+  color: #047857;
+}
+.light .librarian-saas-shell .librarian-workspace .text-rose-300,
+.light .librarian-saas-shell .librarian-workspace .text-rose-400 {
+  color: #BE123C;
+}
+.light .librarian-saas-shell .librarian-workspace .text-amber-300,
+.light .librarian-saas-shell .librarian-workspace .text-amber-400 {
+  color: #B45309;
+}
+.light .librarian-saas-shell .librarian-workspace .text-indigo-300 {
+  color: #4338CA;
+}
+
+.light .librarian-saas-shell .librarian-workspace .bg-rose-950\/40,
+.light .librarian-saas-shell .librarian-workspace .bg-rose-950\/30 {
+  background-color: #FFF1F2;
+  border-color: #FECDD3;
+}
+.light .librarian-saas-shell .librarian-workspace .bg-blue-950\/30,
+.light .librarian-saas-shell .librarian-workspace .bg-blue-950\/40 {
+  background-color: #EFF6FF;
+  border-color: #BFDBFE;
+}
+.light .librarian-saas-shell .librarian-workspace .bg-emerald-950\/40 {
+  background-color: #ECFDF5;
+  border-color: #A7F3D0;
+}
+.light .librarian-saas-shell .librarian-workspace .bg-cyan-950\/50 {
+  background-color: #ECFEFF;
+  border-color: #A5F3FC;
+}
+.light .librarian-saas-shell .librarian-workspace .bg-indigo-950\/50 {
+  background-color: #EEF2FF;
+  border-color: #C7D2FE;
+}
+
+/* Keep white button text white inside solid action buttons in Light Mode */
+.light .librarian-saas-shell .librarian-workspace .bg-blue-600,
+.light .librarian-saas-shell .librarian-workspace .bg-sky-600,
+.light .librarian-saas-shell .librarian-workspace .bg-cyan-600,
+.light .librarian-saas-shell .librarian-workspace .bg-emerald-600,
+.light .librarian-saas-shell .librarian-workspace .bg-rose-600,
+.light .librarian-saas-shell .librarian-workspace .bg-indigo-600,
+.light .admin-shell .bg-red-600,
+.light .admin-shell .bg-amber-600,
+.light .admin-shell .bg-orange-600,
+.light .admin-shell .bg-purple-600,
+.light .admin-shell .bg-indigo-600,
+.light .admin-shell .bg-emerald-600 {
+  color: #FFFFFF !important;
+}
+.light .admin-shell .bg-amber-500,
+.light .admin-shell .text-slate-950 {
+  color: #090F20 !important;
+}
+
+/* Dark mode explicit card safety inside Librarian SaaS Shell */
+.dark .librarian-saas-shell .librarian-kpi-card {
+  background-color: #0D1526;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
