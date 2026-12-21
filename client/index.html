@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='8%' y1='6%' x2='92%' y2='94%'><stop offset='0%' stop-color='%2306F7FF'/><stop offset='48%' stop-color='%234F7FFF'/><stop offset='100%' stop-color='%237C3AED'/></linearGradient></defs><rect x='2' y='2' width='96' height='96' rx='25' fill='url(%23g)'/><path d='M52.5 37.5 A18 18 0 1 0 52.5 62.5' fill='none' stroke='%23070B16' stroke-width='9.5'/><path d='M55.5 50 H79 M67.25 38.25 V61.75' fill='none' stroke='%23070B16' stroke-width='8.5'/></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Campus+ | Your Campus. Connected. Smarter.</title>
+    <!-- Prevent FOUC before React mounts -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('campusplus_theme') || 'dark';
+          var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolved = saved === 'system' ? (sysDark ? 'dark' : 'light') : saved;
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(resolved);
+          root.style.colorScheme = resolved;
+        } catch (e) {}
+      })();
+    </script>
+    <!-- Google Fonts: Plus Jakarta Sans + Inter + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Razorpay Checkout Script -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  </head>
+  <body class="bg-[var(--bg-canvas)] text-[var(--text-primary)] font-sans antialiased selection:bg-[var(--accent-primary)] selection:text-[var(--accent-primary-fg)]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
